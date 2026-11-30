@@ -1,0 +1,51 @@
+{
+    "name": "@for-each-next/wp",
+    "version": "2026.1130.0",
+    "description": "Shared engineering tools for WP Wikimedia products",
+    "type": "module",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/For-Each-Next/wp.git"
+    },
+    "license": "CC0-1.0",
+    "engines": {
+        "node": "^24.15.0 || >=26.0.0",
+        "npm": ">=11"
+    },
+    "exports": {
+        "./mediawiki": {
+            "types": "./packages/mediawiki/index.d.ts",
+            "default": "./packages/mediawiki/index.js"
+        },
+        "./build": "./packages/distribution/build.mjs",
+        "./userscripts": "./packages/distribution/userscripts.mjs",
+        "./release": "./packages/distribution/release.mjs",
+        "./configs/prettier": "./configs/prettier.mjs",
+        "./configs/eslint": "./configs/eslint.mjs"
+    },
+    "bin": {
+        "wp-release": "./tools/release.mjs"
+    },
+    "files": [
+        "configs/*.mjs",
+        "packages/",
+        "tools/release.mjs"
+    ],
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "lint": "eslint .",
+        "test": "node --test tests/*.test.mjs",
+        "verify": "npm run format:check && npm run lint && npm run typecheck && npm test",
+        "workspace": "node tools/workspace.mts",
+        "typecheck": "tsc -p tsconfig.json"
+    },
+    "devDependencies": {
+        "@eslint/js": "10.0.1",
+        "@types/node": "24.19.4",
+        "eslint": "10.15.0",
+        "globals": "17.14.0",
+        "prettier": "3.10.1",
+        "typescript": "6.0.3"
+    }
+}

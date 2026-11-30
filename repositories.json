@@ -1,0 +1,120 @@
+{
+    "rev": "2026.1130.0",
+    "repositories": [
+        {
+            "directory": ".",
+            "repository": "For-Each-Next/wp",
+            "kind": "umbrella",
+            "dependsOn": []
+        },
+        {
+            "directory": "wp-aranami",
+            "repository": "For-Each-Next/wp-aranami",
+            "kind": "distribution",
+            "dependsOn": ["wp"],
+            "build": "verify:distribution",
+            "verification": {
+                "python": "3.15.0",
+                "uv": "0.13.10",
+                "script": "verify:distribution"
+            }
+        },
+        {
+            "directory": "wp-kanade-library",
+            "repository": "For-Each-Next/wp-kanade-library",
+            "kind": "source",
+            "dependsOn": ["wp"]
+        },
+        {
+            "directory": "wp-kanade-source-editor",
+            "repository": "For-Each-Next/wp-kanade-source-editor",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "source-editor",
+                "basename": "kanade-source-editor"
+            },
+            "verification": {
+                "browser": true
+            }
+        },
+        {
+            "directory": "wp-kanade-rev-copy",
+            "repository": "For-Each-Next/wp-kanade-rev-copy",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "rev-copy",
+                "basename": "kanade-rev-copy"
+            },
+            "verification": {
+                "browser": true
+            }
+        },
+        {
+            "directory": "wp-kanade-draft-copy",
+            "repository": "For-Each-Next/wp-kanade-draft-copy",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "draft-copy",
+                "basename": "draft-copy"
+            },
+            "verification": {
+                "browser": true
+            }
+        },
+        {
+            "directory": "wp-kanade-meta-contributions",
+            "repository": "For-Each-Next/wp-kanade-meta-contributions",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "meta-contributions",
+                "basename": "meta-contributions"
+            },
+            "verification": {
+                "browser": true
+            }
+        },
+        {
+            "directory": "wp-kanade-wpvg-assessor",
+            "repository": "For-Each-Next/wp-kanade-wpvg-assessor",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "wpvg-assessor",
+                "basename": "wpvg-assessor"
+            },
+            "verification": {
+                "browser": true
+            }
+        },
+        {
+            "directory": "wp-kanade-wpvg-source-labels",
+            "repository": "For-Each-Next/wp-kanade-wpvg-source-labels",
+            "kind": "script",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "artifact": {
+                "id": "wpvg-source-labels",
+                "basename": "wpvg-source-labels"
+            }
+        },
+        {
+            "directory": "wp-kanade",
+            "repository": "For-Each-Next/wp-kanade",
+            "kind": "integration",
+            "dependsOn": ["wp", "wp-kanade-library"],
+            "build": "build",
+            "verification": {
+                "browser": true
+            }
+        }
+    ]
+}

@@ -1,0 +1,128 @@
+name: Browser verification
+
+on:
+    workflow_call:
+        inputs:
+            node-version:
+                type: string
+                default: "26"
+            python-version:
+                type: string
+                default: ""
+            uv-version:
+                type: string
+                default: ""
+            install-browser:
+                type: boolean
+                default: false
+            verify-script:
+                type: string
+                default: verify
+            artifact-name:
+                type: string
+                default: verification-output
+            artifact-path:
+                type: string
+                default: dist/
+            checkout-ref:
+                type: string
+                default: ""
+            release-member:
+                type: string
+                default: ""
+            release-plan-artifact:
+                type: string
+                default: ""
+        outputs:
+            revision:
+                value: ${{ jobs.verify.outputs.revision }}
+
+permissions:
+    contents: read
+
+jobs:
+    verify:
+        name: Verify
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        outputs:
+            revision: ${{ steps.source.outputs.revision }}
+        defaults:
+            run:
+                working-directory: ${{ inputs.release-member != '' && 'source' || '.' }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: ${{ inputs.release-member != '' && fromJSON(inputs.release-member).repository || github.repository }}
+                  ref: ${{ inputs.release-member != '' && fromJSON(inputs.release-member).revision || inputs.checkout-ref }}
+                  path: ${{ inputs.release-member != '' && 'source' || '' }}
+                  persist-credentials: false
+            - id: source
+              run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: ${{ inputs.node-version }}
+                  cache: npm
+                  cache-dependency-path: ${{ inputs.release-member != '' && 'source/package-lock.json' || '' }}
+            - if: ${{ inputs.release-member != '' }}
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: ${{ github.repository }}
+                  ref: ${{ github.sha }}
+                  path: release-tools
+                  sparse-checkout: |
+                      .github/scripts
+                      packages/distribution
+                  persist-credentials: false
+            - name: Check planned commit, tree, and version
+              if: ${{ inputs.release-member != '' }}
+              run: node ../release-tools/.github/scripts/workspace-release.mjs check "$MEMBER"
+              env:
+                  MEMBER: ${{ inputs.release-member }}
+            - if: ${{ inputs.release-plan-artifact != '' }}
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: ${{ inputs.release-plan-artifact }}
+                  path: ${{ runner.temp }}/release-input
+            - if: ${{ inputs.release-plan-artifact != '' }}
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  pattern: wp-kanade-*
+                  path: ${{ runner.temp }}/release-input/artifacts
+            - run: npm ci
+            - if: ${{ inputs.python-version != '' }}
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              with:
+                  version: ${{ inputs.uv-version }}
+                  python-version: ${{ inputs.python-version }}
+                  enable-cache: true
+                  working-directory: ${{ inputs.release-member != '' && 'source' || '.' }}
+                  cache-dependency-glob: uv.lock
+            - if: ${{ inputs.python-version != '' }}
+              run: uv sync --locked --dev
+            - if: ${{ inputs.install-browser }}
+              run: npx --no-install playwright install --with-deps chromium
+            - name: Run locked verification
+              run: npm run "$VERIFY_SCRIPT"
+              env:
+                  VERIFY_SCRIPT: ${{ inputs.verify-script }}
+                  KANADE_ARTIFACTS: ${{ inputs.release-plan-artifact != '' && format('{0}/release-input/artifacts', runner.temp) || '' }}
+                  KANADE_RELEASE_PLAN: ${{ inputs.release-plan-artifact != '' && format('{0}/release-input/release-plan.json', runner.temp) || '' }}
+            - name: Record verified release build
+              if: ${{ inputs.release-member != '' }}
+              run: node ../release-tools/.github/scripts/workspace-release.mjs receipt "$MEMBER" "$RUNNER_TEMP/release-artifact"
+              env:
+                  MEMBER: ${{ inputs.release-member }}
+            - if: ${{ inputs.release-member != '' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ${{ fromJSON(inputs.release-member).id }}
+                  path: ${{ runner.temp }}/release-artifact
+                  if-no-files-found: error
+                  overwrite: true
+            - if: ${{ inputs.release-member == '' && inputs.artifact-path != '' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ${{ inputs.artifact-name }}
+                  path: ${{ inputs.artifact-path }}
+                  if-no-files-found: error
