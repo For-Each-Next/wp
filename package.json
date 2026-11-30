@@ -1,6 +1,6 @@
 {
     "name": "@for-each-next/wp",
-    "version": "2026.1130.0",
+    "version": "2026.1130.1",
     "description": "Shared engineering tools for WP Wikimedia products",
     "type": "module",
     "repository": {
