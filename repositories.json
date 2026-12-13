@@ -1,0 +1,33 @@
+{
+    "rev": "2026.1213.9",
+    "repositories": [
+        {
+            "directory": ".",
+            "repository": "For-Each-Next/wp",
+            "kind": "umbrella",
+            "dependsOn": []
+        },
+        {
+            "directory": "wp-aranami",
+            "repository": "For-Each-Next/wp-aranami",
+            "kind": "distribution",
+            "dependsOn": ["wp"],
+            "build": "verify:distribution",
+            "verification": {
+                "python": "3.15.0",
+                "uv": "0.13.10",
+                "script": "verify:distribution"
+            }
+        },
+        {
+            "directory": "wp-kanade",
+            "repository": "For-Each-Next/wp-kanade",
+            "kind": "distribution",
+            "dependsOn": ["wp"],
+            "build": "build",
+            "verification": {
+                "browser": true
+            }
+        }
+    ]
+}

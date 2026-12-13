@@ -1,0 +1,6 @@
+/.idea/
+.DS_Store
+/.cache/
+/.codex/
+/node_modules/
+/wp-*/
